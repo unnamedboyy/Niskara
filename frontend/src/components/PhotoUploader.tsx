@@ -37,7 +37,7 @@ export default function PhotoUploader({ file, onChange, onError }: Props) {
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       <input
         ref={inputRef}
         type="file"
@@ -48,14 +48,18 @@ export default function PhotoUploader({ file, onChange, onError }: Props) {
       />
 
       {preview ? (
-        <img src={preview} alt="Preview" className="w-full max-h-72 object-contain rounded border" />
+        <img
+          src={preview}
+          alt="Preview"
+          className="max-h-72 w-full rounded-xl border border-line bg-bg object-contain"
+        />
       ) : (
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="w-full border-2 border-dashed rounded p-8 text-gray-500 hover:bg-gray-50"
+          className="min-h-11 w-full rounded-xl border border-dashed border-line bg-bg p-8 text-sm text-muted transition-colors hover:border-primary hover:text-ink"
         >
-          Ambil / pilih foto bukti bekerja
+          Ambil atau pilih foto bukti bekerja
         </button>
       )}
 
@@ -66,7 +70,7 @@ export default function PhotoUploader({ file, onChange, onError }: Props) {
             onChange(null)
             if (inputRef.current) inputRef.current.value = ''
           }}
-          className="text-sm text-red-600"
+          className="min-h-11 rounded-lg border border-danger px-4 text-sm font-medium text-danger transition-colors hover:bg-bg"
         >
           Ganti foto
         </button>

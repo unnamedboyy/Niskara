@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
-const IDLE_LIMIT_MS = 10 * 60 * 1000 
+const IDLE_LIMIT_MS = 10 * 60 * 1000
 const WARNING_MS = 60 * 1000
 const STORAGE_KEY = 'lastActivity'
 const EVENTS = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click']
@@ -51,12 +51,19 @@ export default function IdleLogout() {
   if (!user || secondsLeft === null) return null
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 bg-yellow-100 border border-yellow-400 text-yellow-900 rounded-lg shadow p-4 max-w-xs">
-      <div className="font-medium">Sesi akan berakhir</div>
-      <div className="text-sm">
-        Tidak ada aktivitas. Keluar otomatis dalam {secondsLeft} detik. Gerakkan mouse atau tekan tombol
-        apa saja untuk tetap masuk.
+    <div
+      role="status"
+      className="fixed bottom-20 right-4 z-50 max-w-xs rounded-xl border border-warn bg-surface p-4 text-ink md:bottom-5"
+    >
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-warn">
+        <span className="inline-block h-2 w-2 rounded-full bg-warn" aria-hidden="true" />
+        <span>Sesi akan berakhir</span>
       </div>
+      <p className="mt-1.5 text-sm text-muted tabular-nums">
+        Tidak ada aktivitas. Keluar otomatis dalam{' '}
+        <span className="font-semibold text-ink">{secondsLeft} detik</span>. Gerakkan mouse atau
+        tekan tombol apa saja untuk tetap masuk.
+      </p>
     </div>
   )
 }

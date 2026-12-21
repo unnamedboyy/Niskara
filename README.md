@@ -40,7 +40,7 @@ Kehadiran jarak jauh bukan sekadar formalitas, tetapi tetap punya ritme, akuntab
 | Backend JavaScript/TypeScript | TypeScript di atas Node.js |
 | Framework NestJS | Gateway dan tiga service, semuanya NestJS |
 | Database MySQL | MySQL 8, tiga database terpisah |
-| Frontend React.js | React + TypeScript (Vite), Tailwind CSS |
+| Frontend React.js | React + TypeScript (Vite), Tailwind CSS v4 |
 | Struktur database yang tepat | Tiga database, relasi logis lewat `employee_id`, constraint unik |
 | Koneksi ke database | TypeORM (`mysql2`) |
 | API dengan konsep microservices | Gateway + Auth + Employee + Attendance Service |
@@ -62,17 +62,20 @@ Kehadiran jarak jauh bukan sekadar formalitas, tetapi tetap punya ritme, akuntab
 - **Total jam kerja** dihitung otomatis (selisih clock out dan clock in).
 - Riwayat absensi (tanggal, masuk, pulang, total jam, catatan).
 - Jam digital berjalan.
+- **UI adaptif per periode waktu** (`pagi`, `siang`, `sore`, `malam`) melalui token CSS (`[data-theme]`) dan banner latar `.hero-bg-fade`.
 
 ### HRD
-- Data karyawan: tambah, lihat, cari (nama, NIK, email), edit, nonaktifkan/aktifkan.
-- Filter status (Semua / Aktif / Nonaktif) dan pilihan jumlah baris per halaman (10 / 25 / 50, bawaan 25).
+- Data karyawan: tambah (form grid 2 kolom di layar `sm:` ke atas), lihat, cari (nama, NIK, email), edit, nonaktifkan/aktifkan.
+- Ringkasan status di halaman Data Karyawan (total terdaftar, aktif/nonaktif pada halaman) serta filter status (Semua / Aktif / Nonaktif) dan pilihan jumlah baris per halaman (10 / 25 / 50, bawaan 25).
 - Membuat karyawan otomatis membuat akun login; status aktif dan email tersinkron ke akun login.
-- **Monitoring absensi (view only):** filter tanggal dan karyawan, kolom Masuk / Pulang / Total Jam, foto masuk dan pulang.
+- **Monitoring absensi (view only):** filter tanggal dan karyawan, ringkasan halaman (data halaman, sudah clock out, total jam kerja), kolom Masuk / Pulang / Total Jam, foto masuk dan pulang.
 - **Ekspor CSV** untuk rekap absensi dan data karyawan, mengikuti filter yang aktif, mencakup seluruh hasil (bukan hanya satu halaman). Rekap absensi memuat baris total jam kerja.
+- **Layout HRD:** sidebar tetap (fixed/non-scrolling) dengan area konten yang dapat di-scroll secara mandiri, serta banner latar `.hero-bg-fade` yang diselaraskan dengan halaman karyawan.
 
 ### Sistem
 - Dua role: `HRD` dan `EMPLOYEE`, dicek di Gateway.
 - Rate limiting login dan idle logout otomatis (lihat [Keamanan](#keamanan)).
+- Data dummy karyawan (seed) untuk keperluan tampilan tabel/pengujian UI (bukan pengganti alur pencatatan absensi).
 
 ---
 
@@ -129,7 +132,7 @@ Di Docker Compose, port 3001 sampai 3003 **tidak dibuka ke luar**. Hanya Gateway
 | Validasi | `class-validator`, `class-transformer` |
 | Upload | Multer |
 | Proxy dan pembatasan laju | `http-proxy-middleware`, `@nestjs/throttler` |
-| Frontend | React, TypeScript, Vite, React Router, Axios, Tailwind CSS |
+| Frontend | React, TypeScript, Vite, React Router, Axios, Tailwind CSS v4 |
 | Infrastruktur | Docker, Docker Compose, Nginx |
 
 ---
@@ -180,12 +183,13 @@ Di Docker Compose, port 3001 sampai 3003 **tidak dibuka ke luar**. Hanya Gateway
 ### Perintah berguna
 
 ```bash
-docker compose logs -f gateway          # log satu service
-docker compose stop                      # hentikan (data aman)
-docker compose start                     # nyalakan kembali
-docker compose up -d --build <service>   # bangun ulang satu service
-docker compose down                      # hapus container (data tetap di volume)
-docker compose down -v                   # hapus container DAN semua data (termasuk foto)
+docker compose logs -f gateway                    # log satu service
+docker compose stop                                # hentikan (data aman)
+docker compose start                               # nyalakan kembali
+docker compose up -d --build --no-deps frontend    # bangun ulang frontend saja
+docker compose build --no-deps --progress=plain frontend  # debug build frontend
+docker compose down                                # hapus container (data tetap di volume)
+docker compose down -v                             # hapus container DAN semua data (termasuk foto)
 ```
 
 ### Variabel `.env`
@@ -209,7 +213,7 @@ Akun HRD awal (dibuat otomatis oleh seed):
 |---|---|---|
 | HRD | `hrd@perusahaan.com` | `Hrd12345!` |
 
-> Akun ini hanya untuk demo. **Ganti `SEED_HRD_PASSWORD` di `.env` sebelum dipakai di lingkungan nyata.** Jika kamu mengubah nilai di `.env`, gunakan nilai tersebut untuk login. Seed hanya membuat akun jika belum ada, jadi mengubah password setelah akun terbentuk memerlukan `docker compose down -v`.
+> Akun ini hanya untuk demo. **Ganti `SEED_HRD_PASSWORD` di `.env` sebelum dipakai di lingkungan nyata.** Jika kamu mengubah nilai di `.env`, gunakan nilai tersebut untuk login. Seed hanya membuat akun jika belum ada, jadi mengubah password setelah akun terbentuk memerlukan `docker compose down -v`. Password akun dummy/seed lain tidak dicantumkan statis di dokumen ini—cek skrip seed di `auth-service` atau sesuaikan di lingkungan lokal.
 
 ### Mencoba alur lengkap
 
@@ -351,7 +355,7 @@ niskara/
 │   ├── auth-service/         Login, JWT, users
 │   ├── employee-service/     Data master karyawan
 │   └── attendance-service/   Absensi dan foto
-├── frontend/                 React + Vite
+├── frontend/                 React + Vite (Tailwind v4, tema per waktu, halaman HRD & Absen)
 ├── docker/mysql/init.sql     Membuat tiga database
 ├── docker-compose.yml
 ├── .env.example
@@ -371,6 +375,7 @@ niskara/
 - **Anti absen ganda berlapis.** Pemeriksaan di service dan constraint unik di database; clock out memakai update bersyarat sehingga aman dari dua request bersamaan.
 - **Soft delete.** Karyawan hanya dinonaktifkan, sehingga riwayat absensi tetap utuh.
 - **Foto sebagai bukti.** Disimpan di volume Docker dengan nama acak, hanya bisa dibuka HRD dengan token (frontend mengambilnya sebagai blob), dengan perlindungan *path traversal*.
+- **Sistem tema terpusat.** Palet warna dan gambar latar (`--bg-image`) dipetakan lewat `[data-theme]` di `index.css` dengan `.hero-bg-fade`, sementara `Layout.tsx` menjaga sidebar HRD tetap terkunci saat konten di-scroll.
 
 ---
 
@@ -421,7 +426,9 @@ Dicatat dengan jujur sebagai bahan pengembangan berikutnya.
 - **`synchronize: true` dan `allowPublicKeyRetrieval`** hanya layak untuk pengembangan; produksi memerlukan migrasi dan TLS ke database.
 - Password demo tertulis di README untuk keperluan penilaian.
 
-### Fungsional
+### Fungsional & UI/UX (WIP)
+- **Sinkronisasi query `?tema=`** pada hook tema masih perlu dirapikan agar override URL tidak tertimpa tema waktu bawaan (`malam` saat dini hari).
+- **Data dummy absensi / foto bukti** belum otomatis ter-seed di `attendance-service`, sehingga halaman Monitoring Absensi bisa kosong sampai ada catatan absensi masuk.
 - Tidak ada koreksi absensi, clock out lintas hari, shift, jam kerja standar, keterlambatan, lembur, cuti, atau izin.
 - Ringkasan total jam di layar hanya per halaman; tidak ada laporan bulanan.
 - Tidak ada hapus permanen karyawan (hanya nonaktif).

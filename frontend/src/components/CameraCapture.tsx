@@ -8,6 +8,7 @@ interface Props {
 
 function cameraErrorMessage(err: unknown): string {
   const name = (err as { name?: string })?.name
+
   switch (name) {
     case 'NotAllowedError':
     case 'SecurityError':
@@ -22,6 +23,26 @@ function cameraErrorMessage(err: unknown): string {
   }
 }
 
+function CameraIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      className="h-6 w-6"
+      aria-hidden="true"
+    >
+      <path
+        d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="13" r="4" />
+    </svg>
+  )
+}
+
 export default function CameraCapture({ file, onChange, onError }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -29,7 +50,7 @@ export default function CameraCapture({ file, onChange, onError }: Props) {
   const [preview, setPreview] = useState<string | null>(null)
 
   const stopCamera = useCallback(() => {
-    streamRef.current?.getTracks().forEach((t) => t.stop())
+    streamRef.current?.getTracks().forEach((track) => track.stop())
     streamRef.current = null
     setActive(false)
   }, [])
@@ -41,8 +62,10 @@ export default function CameraCapture({ file, onChange, onError }: Props) {
       setPreview(null)
       return
     }
+
     const url = URL.createObjectURL(file)
     setPreview(url)
+
     return () => URL.revokeObjectURL(url)
   }, [file])
 
@@ -55,15 +78,18 @@ export default function CameraCapture({ file, onChange, onError }: Props) {
 
   const startCamera = async () => {
     onError('')
+
     if (!navigator.mediaDevices?.getUserMedia) {
-      onError('Browser ini tidak mendukung kamera, atau halaman tidak dibuka lewat localhost/HTTPS.')
+      onError('Browser tidak mendukung kamera atau halaman belum menggunakan HTTPS.')
       return
     }
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'user' },
         audio: false,
       })
+
       streamRef.current = stream
       setActive(true)
     } catch (err) {
@@ -73,21 +99,31 @@ export default function CameraCapture({ file, onChange, onError }: Props) {
 
   const capture = () => {
     const video = videoRef.current
+
     if (!video || !video.videoWidth) {
       onError('Kamera belum siap, tunggu sebentar.')
       return
     }
+
     const canvas = document.createElement('canvas')
     canvas.width = video.videoWidth
     canvas.height = video.videoHeight
+
     canvas.getContext('2d')?.drawImage(video, 0, 0)
+
     canvas.toBlob(
       (blob) => {
         if (!blob) {
           onError('Gagal mengambil foto.')
           return
         }
-        onChange(new File([blob], `capture-${Date.now()}.jpg`, { type: 'image/jpeg' }))
+
+        onChange(
+          new File([blob], `capture-${Date.now()}.jpg`, {
+            type: 'image/jpeg',
+          }),
+        )
+
         stopCamera()
       },
       'image/jpeg',
@@ -102,10 +138,29 @@ export default function CameraCapture({ file, onChange, onError }: Props) {
 
   if (preview) {
     return (
-      <div className="space-y-2">
-        <img src={preview} alt="Hasil foto" className="w-full max-h-72 object-contain rounded border" />
-        <button type="button" onClick={retake} className="text-sm text-red-600">
-          Ulangi foto
+      <div className="overflow-hidden rounded-xl border border-line bg-bg p-4">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-medium text-ink">Foto berhasil diambil</p>
+            <p className="text-xs text-muted">Periksa foto sebelum mengirim absensi.</p>
+          </div>
+          <span className="rounded-full border border-success px-3 py-1 text-xs font-medium text-success">
+            Siap
+          </span>
+        </div>
+
+        <img
+          src={preview}
+          alt="Preview foto absensi"
+          className="aspect-[3/4] max-h-96 w-full rounded-lg border border-line bg-surface object-contain"
+        />
+
+        <button
+          type="button"
+          onClick={retake}
+          className="mt-3 min-h-11 w-full rounded-lg border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-bg"
+        >
+          Ulangi Foto
         </button>
       </div>
     )
@@ -113,22 +168,34 @@ export default function CameraCapture({ file, onChange, onError }: Props) {
 
   if (active) {
     return (
-      <div className="space-y-2">
+      <div className="overflow-hidden rounded-xl border border-line bg-bg p-4">
+        <div className="mb-3 flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-danger" aria-hidden="true" />
+          <p className="text-sm font-medium text-ink">Kamera aktif</p>
+        </div>
+
         <video
           ref={videoRef}
           playsInline
           muted
-          className="w-full max-h-72 rounded border bg-black object-contain -scale-x-100"
+          className="aspect-[3/4] max-h-96 w-full rounded-lg border border-line bg-ink object-cover"
+          style={{ transform: 'scaleX(-1)' }}
         />
-        <div className="flex gap-2">
+
+        <div className="mt-3 grid grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={capture}
-            className="flex-1 bg-blue-600 text-white rounded py-2 font-medium"
+            className="min-h-11 rounded-lg bg-primary px-4 text-sm font-medium text-primary-ink transition-opacity hover:opacity-90"
           >
             Ambil Foto
           </button>
-          <button type="button" onClick={stopCamera} className="border rounded px-4 py-2 bg-white">
+
+          <button
+            type="button"
+            onClick={stopCamera}
+            className="min-h-11 rounded-lg border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-bg"
+          >
             Batal
           </button>
         </div>
@@ -140,9 +207,20 @@ export default function CameraCapture({ file, onChange, onError }: Props) {
     <button
       type="button"
       onClick={startCamera}
-      className="w-full border-2 border-dashed rounded p-8 text-gray-500 hover:bg-gray-50"
+      className="flex min-h-44 w-full flex-col items-center justify-center rounded-xl border border-dashed border-line bg-bg px-5 py-8 text-center transition-colors hover:border-primary"
     >
-      Buka kamera
+      <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-line bg-surface text-primary">
+        <CameraIcon />
+      </span>
+
+      <span className="text-sm font-medium text-ink">Ambil Foto Kehadiran</span>
+      <span className="mt-1 text-xs text-muted">
+        Aktifkan kamera depan untuk bukti absensi.
+      </span>
+
+      <span className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-primary px-5 text-xs font-medium text-primary-ink">
+        Buka Kamera
+      </span>
     </button>
   )
 }

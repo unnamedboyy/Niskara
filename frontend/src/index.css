@@ -1,1 +1,139 @@
 @import "tailwindcss";
+
+:root,
+[data-theme="pagi"] {
+  --bg: #f3f9f8;
+  --bg-scrim: rgba(243, 249, 248, 0.5);
+  --bg-image: url("/src/assets/themes/bg-pagi.png");
+  --surface: #fffdf8;
+  --ink: #1f241d;
+  --muted: #585f52;
+  --line: #dfd6c3;
+  --primary: #9a5b13;
+  --primary-ink: #ffffff;
+  --accent: #4f776d;
+  --danger: #b3261e;
+  --success: #1b7a43;
+  --warn: #9a5b00;
+}
+
+[data-theme="siang"] {
+  --bg: #f1f6fb;
+  --bg-scrim: rgba(241, 246, 251, 0.5);
+  --bg-image: url("/src/assets/themes/bg-siang.png");
+  --surface: #ffffff;
+  --ink: #0b2239;
+  --muted: #465b73;
+  --line: #d3e0ee;
+  --primary: #1565c0;
+  --primary-ink: #ffffff;
+  --accent: #008b8b;
+  --danger: #b3261e;
+  --success: #1b7a43;
+  --warn: #9a5b00;
+}
+
+[data-theme="sore"] {
+  --bg: #fbf5ee;
+  --bg-scrim: rgba(251, 245, 238, 0.5);
+  --bg-image: url("/src/assets/themes/bg-sore.png");
+  --surface: #fffaf6;
+  --ink: #2b1d24;
+  --muted: #665259;
+  --line: #e4cfc4;
+  --primary: #b44c24;
+  --primary-ink: #ffffff;
+  --accent: #7a4b76;
+  --danger: #b3261e;
+  --success: #1b7a43;
+  --warn: #9a5b00;
+}
+
+[data-theme="malam"] {
+  --bg: #0b1b26;
+  --bg-scrim: rgba(11, 27, 38, 0.5);
+  --bg-image: url("/src/assets/themes/bg-malam.png");
+  --surface: #12293a;
+  --ink: #e6f1f5;
+  --muted: #9db5c0;
+  --line: #244257;
+  --primary: #4fc3d0;
+  --primary-ink: #06222b;
+  --accent: #e5a95c;
+  --danger: #ff8a80;
+  --success: #6fd39a;
+  --warn: #f2b66d;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warn: var(--warn);
+
+  --font-serif: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    min-height: 100dvh;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    background-color: var(--bg);
+    transition: background-color 300ms ease, color 300ms ease;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+.hero-bg-fade {
+  background-image:
+    linear-gradient(
+      to bottom,
+      var(--bg) 0%,
+      color-mix(in srgb, var(--bg) 25%, transparent) 22%,
+      color-mix(in srgb, var(--bg) 55%, transparent) 68%,
+      var(--bg) 100%
+    ),
+    var(--bg-image);
+  background-size: cover;
+  background-position: center 75%;
+  background-repeat: no-repeat;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
