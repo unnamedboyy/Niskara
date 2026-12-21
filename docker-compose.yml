@@ -1,0 +1,110 @@
+services:
+  mysql:
+    image: mysql:8
+    container_name: wfh-mysql
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Jakarta
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?isi MYSQL_ROOT_PASSWORD di .env}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  auth-service:
+    build: ./services/auth-service
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PORT: 3001
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      DB_NAME: wfh_auth
+      JWT_SECRET: ${JWT_SECRET:?isi JWT_SECRET di .env}
+      JWT_EXPIRES_IN: 1h
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?isi INTERNAL_API_KEY di .env}
+      SEED_HRD_EMAIL: ${SEED_HRD_EMAIL}
+      SEED_HRD_PASSWORD: ${SEED_HRD_PASSWORD}
+
+  employee-service:
+    build: ./services/employee-service
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+    environment:
+      PORT: 3002
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      DB_NAME: wfh_employee
+      AUTH_SERVICE_URL: http://auth-service:3001
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?isi INTERNAL_API_KEY di .env}
+
+  attendance-service:
+    build: ./services/attendance-service
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      employee-service:
+        condition: service_started
+    environment:
+      TZ: Asia/Jakarta
+      PORT: 3003
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      DB_NAME: wfh_attendance
+      EMPLOYEE_SERVICE_URL: http://employee-service:3002
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?isi INTERNAL_API_KEY di .env}
+      UPLOAD_DIR: uploads
+    volumes:
+      - attendance_uploads:/app/uploads
+
+  gateway:
+    build: ./gateway
+    restart: unless-stopped
+    depends_on:
+      - auth-service
+      - employee-service
+      - attendance-service
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      JWT_SECRET: ${JWT_SECRET:?isi JWT_SECRET di .env}    
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?isi INTERNAL_API_KEY di .env}
+      AUTH_SERVICE_URL: http://auth-service:3001
+      EMPLOYEE_SERVICE_URL: http://employee-service:3002
+      ATTENDANCE_SERVICE_URL: http://attendance-service:3003
+      FRONTEND_ORIGIN: http://localhost:5173
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:3000
+    restart: unless-stopped
+    depends_on:
+      - gateway
+    ports:
+      - "5173:80"
+
+volumes:
+  mysql_data:
+  attendance_uploads:
