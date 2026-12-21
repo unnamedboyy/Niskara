@@ -35,6 +35,8 @@ services:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?isi INTERNAL_API_KEY di .env}
       SEED_HRD_EMAIL: ${SEED_HRD_EMAIL}
       SEED_HRD_PASSWORD: ${SEED_HRD_PASSWORD}
+      NODE_ENV: ${NODE_ENV:-development}
+      SEED_DUMMY: ${SEED_DUMMY:-false}
 
   employee-service:
     build: ./services/employee-service
@@ -53,6 +55,8 @@ services:
       DB_NAME: wfh_employee
       AUTH_SERVICE_URL: http://auth-service:3001
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?isi INTERNAL_API_KEY di .env}
+      NODE_ENV: ${NODE_ENV:-development}
+      SEED_DUMMY: ${SEED_DUMMY:-false}
 
   attendance-service:
     build: ./services/attendance-service
@@ -73,6 +77,8 @@ services:
       EMPLOYEE_SERVICE_URL: http://employee-service:3002
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?isi INTERNAL_API_KEY di .env}
       UPLOAD_DIR: uploads
+      NODE_ENV: ${NODE_ENV:-development}
+      SEED_DUMMY: ${SEED_DUMMY:-false}
     volumes:
       - attendance_uploads:/app/uploads
 

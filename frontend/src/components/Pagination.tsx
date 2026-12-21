@@ -12,16 +12,16 @@ export default function Pagination({ page, limit, total, onChange, onLimitChange
   const totalPages = Math.max(1, Math.ceil(total / limit))
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-      <div className="flex items-center gap-3 text-gray-500">
+    <div className="flex flex-wrap items-center justify-between gap-2 text-sm tabular-nums">
+      <div className="flex items-center gap-3 text-muted">
         <span>Total {total} data</span>
         {onLimitChange && (
-          <label className="flex items-center gap-1">
+          <label className="flex items-center gap-1.5">
             Baris:
             <select
               value={limit}
               onChange={(e) => onLimitChange(Number(e.target.value))}
-              className="border rounded px-2 py-1 bg-white text-gray-800"
+              className="rounded border border-line bg-surface px-2 py-1 text-ink"
             >
               {OPTIONS.map((o) => (
                 <option key={o} value={o}>
@@ -34,19 +34,21 @@ export default function Pagination({ page, limit, total, onChange, onLimitChange
       </div>
       <div className="flex items-center gap-2">
         <button
+          type="button"
           disabled={page <= 1}
           onClick={() => onChange(page - 1)}
-          className="border rounded px-3 py-1 bg-white disabled:opacity-40"
+          className="rounded border border-line bg-surface px-3 py-1 text-ink transition-colors hover:bg-bg disabled:cursor-not-allowed disabled:opacity-40"
         >
           Sebelumnya
         </button>
-        <span>
+        <span className="text-muted">
           {page} / {totalPages}
         </span>
         <button
+          type="button"
           disabled={page >= totalPages}
           onClick={() => onChange(page + 1)}
-          className="border rounded px-3 py-1 bg-white disabled:opacity-40"
+          className="rounded border border-line bg-surface px-3 py-1 text-ink transition-colors hover:bg-bg disabled:cursor-not-allowed disabled:opacity-40"
         >
           Berikutnya
         </button>

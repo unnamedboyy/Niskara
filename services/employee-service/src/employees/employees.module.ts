@@ -6,10 +6,12 @@ import { Employee } from './entities/employee.entity';
 import { EmployeesController } from './employees.controller';
 import { EmployeesService } from './employees.service';
 import { InternalEmployeesController } from './internal-employees.controller';
+import { EmployeeSeedService as SeedService } from './seed.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Employee])],
   controllers: [EmployeesController, InternalEmployeesController],
-  providers: [EmployeesService, AuthClient, InternalKeyGuard],
+  providers: [EmployeesService, AuthClient, InternalKeyGuard, SeedService],
+  exports: [EmployeesService],
 })
 export class EmployeesModule {}

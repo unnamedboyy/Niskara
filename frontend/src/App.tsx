@@ -6,8 +6,11 @@ import AttendancePage from './pages/AttendancePage'
 import EmployeesPage from './pages/EmployeesPage'
 import AttendanceMonitoringPage from './pages/AttendanceMonitoringPage'
 import IdleLogout from './components/IdleLogout'
+import { useTimeTheme } from './hooks/useTimeTheme'
+import ThemePreview from './pages/ThemePreview'
 
 export default function App() {
+  useTimeTheme()
   return (
     <BrowserRouter>
       <AuthProvider>
@@ -41,6 +44,8 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+
+          {import.meta.env.DEV && <Route path="/tema" element={<ThemePreview />} />}
 
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>

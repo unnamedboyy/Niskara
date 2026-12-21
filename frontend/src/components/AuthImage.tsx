@@ -32,7 +32,7 @@ export default function AuthImage({ photoPath, className }: Props) {
     }
   }, [photoPath])
 
-  if (failed) return <div className="text-sm text-red-600">Foto gagal dimuat</div>
-  if (!src) return <div className="text-sm text-gray-400">Memuat foto...</div>
+  if (failed) return <div className="text-sm text-danger">Foto gagal dimuat</div>
+  if (!src) return <div className="text-sm text-muted">Memuat foto...</div>
   return <img src={src} alt="Bukti absensi" className={className} />
 }
